@@ -12,7 +12,9 @@ this repository.
 
 The **Build unsigned iOS IPA** workflow uses the Flutter version pinned in `pubspec.yaml`, runs
 code generation, analysis and tests, builds without code signing, validates the IPA structure
-and bundle metadata, then uploads `Frosty-S0und-Test.ipa`.
+and bundle metadata, then uploads `Frosty-S0und-Test.ipa` and the identical, explicitly named
+`Frosty-S0und-Test-AltServer.ipa`. The AltServer artifact has `Payload/` at the archive root and
+contains no stale embedded provisioning profile; AltServer supplies the device-specific signature.
 
 The fork must have repository Actions secrets named `CLIENT_ID` and `SECRET`. They are supplied
 to Flutter only as build-time defines and are never written to source control or build logs. The
@@ -25,6 +27,26 @@ gh run watch RUN_ID --exit-status
 gh run download RUN_ID -n Frosty-S0und-Test -D .\artifacts
 Get-FileHash .\artifacts\Frosty-S0und-Test.ipa -Algorithm SHA256
 ```
+
+## Install directly with AltServer on Windows
+
+AltServer has supported direct IPA sideloading since version 1.5; installing AltStore on the
+device first is optional for this path. Directly installed apps must be manually reinstalled
+when a free Apple ID's seven-day signature expires.
+
+1. Install AltServer from [altstore.io](https://altstore.io/) and use Apple's desktop iTunes and
+   iCloud components rather than the Microsoft Store versions.
+2. Connect and unlock the iPhone or iPad by USB and accept **Trust This Computer** if prompted.
+3. Run AltServer. Hold **Shift** while right-clicking its notification-area icon so that
+   **Sideload .ipa...** appears.
+4. Choose the connected device, then select `Frosty-S0und-Test-AltServer.ipa`.
+5. Enter the Apple ID, password, and any 2FA code only in AltServer's interactive UI.
+6. Wait for AltServer's successful-install notification. On iOS/iPadOS, enable Developer Mode
+   and trust the developer profile if the device requests it.
+
+Re-running this process with the same bundle identifier (`com.local.frostys0und`) updates the
+installed test app. AltStore may instead be installed for automatic refresh, but it is not
+required for AltServer's direct **Sideload .ipa...** command.
 
 ## Install with iLoader
 
