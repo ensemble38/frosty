@@ -70,7 +70,7 @@ void main() {
       store.chatDelay = 5.0;
       store.syncedChatDelay = 8.0;
       store.showVideo = false;
-      store.playbackMode = PlaybackMode.s0undFull;
+      store.playbackMode = PlaybackMode.s0undToken;
       store.timestampType = TimestampType.twelve;
       store.landscapeCutout = LandscapeCutoutType.both;
       store.mutedWords = ['spam', 'bad'];
@@ -87,7 +87,7 @@ void main() {
       expect(restored.syncedChatDelay, 0.0);
       expect(json.containsKey('syncedChatDelay'), isFalse);
       expect(restored.showVideo, isFalse);
-      expect(restored.playbackMode, PlaybackMode.s0undFull);
+      expect(restored.playbackMode, PlaybackMode.s0undToken);
       expect(restored.timestampType, TimestampType.twelve);
       expect(restored.landscapeCutout, LandscapeCutoutType.both);
       expect(restored.mutedWords, ['spam', 'bad']);
@@ -324,7 +324,7 @@ void main() {
 
       final json = store.toJson();
       expect(json.containsKey('playbackDebugLog'), isFalse);
-      expect(json['playbackMode'], 'frosty');
+      expect(json['playbackMode'], 's0undFull');
     });
   });
 
