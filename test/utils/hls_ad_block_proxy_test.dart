@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosty/utils/hls_ad_block_proxy.dart';
 
-final _epoch = DateTime.utc(2026, 1, 1);
+final _epoch = DateTime.utc(2026);
 
 /// Fake Twitch: every session exposes the same live timeline, and sessions in
 /// [adSessions] have segments from [adStart] on replaced by ads.
