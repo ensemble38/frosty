@@ -545,7 +545,7 @@ abstract class NativeVideoStoreBase
     final token = await twitchGqlApi.getPlaybackAccessToken(
       login: userLogin,
       playerType: playerType,
-      platform: playerType == 'autoplay' ? 'android' : 'web',
+      platform: HlsAdBlockProxy.platformFor(playerType),
     );
     return master.replace(
       queryParameters: {

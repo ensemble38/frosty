@@ -30,7 +30,7 @@ SettingsStore _$SettingsStoreFromJson(
         json['playbackMode'],
         unknownValue: PlaybackMode.frosty,
       ) ??
-      PlaybackMode.frosty
+      PlaybackMode.s0undFull
   ..nativePlayerV52Migrated = json['nativePlayerV52Migrated'] as bool? ?? false
   ..showOverlay = json['showOverlay'] as bool? ?? true
   ..toggleableOverlay = json['toggleableOverlay'] as bool? ?? false

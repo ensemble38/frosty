@@ -196,7 +196,11 @@ void main() {
       expect(segments.keys.last, 10);
       expect(
         segments.values.every(
-          (u) => u.contains('/popout/1080/') || u.contains('/mobile_web/1080/'),
+          (u) => [
+            'mobile',
+            'popout',
+            'mobile_web',
+          ].any((type) => u.contains('/$type/1080/')),
         ),
         isTrue,
       );

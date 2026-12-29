@@ -70,7 +70,7 @@ abstract class _SettingsStoreBase with Store {
   static const defaultDefaultToHighestQuality = false;
   static const defaultUseTextureRendering = true;
   static const defaultUseNativePlayer = true;
-  static const defaultPlaybackMode = PlaybackMode.frosty;
+  static const defaultPlaybackMode = PlaybackMode.s0undFull;
 
   static const defaultShowOverlay = true;
   static const defaultToggleableOverlay = false;

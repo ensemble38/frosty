@@ -16,7 +16,7 @@ void main() {
       expect(store.defaultToHighestQuality, isFalse);
       expect(store.useTextureRendering, isTrue);
       expect(store.useNativePlayer, isTrue);
-      expect(store.playbackMode, PlaybackMode.frosty);
+      expect(store.playbackMode, PlaybackMode.s0undFull);
       expect(store.showOverlay, isTrue);
       expect(store.toggleableOverlay, isFalse);
       expect(store.showLatency, isFalse);
@@ -172,7 +172,7 @@ void main() {
       expect(store.defaultToHighestQuality, isFalse);
       expect(store.useTextureRendering, isTrue);
       expect(store.useNativePlayer, isTrue);
-      expect(store.playbackMode, PlaybackMode.frosty);
+      expect(store.playbackMode, PlaybackMode.s0undFull);
       expect(store.showOverlay, isTrue);
       expect(store.toggleableOverlay, isFalse);
       expect(store.showLatency, isFalse);

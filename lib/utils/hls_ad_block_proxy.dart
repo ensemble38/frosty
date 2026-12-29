@@ -435,13 +435,19 @@ class _HttpResult {
 /// The session swap follows S0undTV beta 148/149. Unlike S0undTV, ad segments
 /// are never handed to the player, even when every session has an ad.
 class HlsAdBlockProxy {
+  /// `mobile` is how S0undTV opens streams. Measured side by side, half of the
+  /// channels had ads with `site` and `embed` while none had with `mobile`.
   static const backupPlayerTypes = [
-    'embed',
+    'mobile',
     'popout',
-    'site',
     'mobile_web',
+    'site',
+    'embed',
     'autoplay',
   ];
+
+  static String platformFor(String playerType) =>
+      playerType == 'mobile' || playerType == 'autoplay' ? 'android' : 'web';
 
   final Uri masterUrl;
   final Map<String, String> headers;
