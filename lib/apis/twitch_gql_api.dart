@@ -57,6 +57,8 @@ class TwitchGqlApi extends BaseApiClient {
     required String login,
     String? authToken,
     PlaybackMode mode = PlaybackMode.frosty,
+    String? playerType,
+    String? platform,
   }) async {
     final headers = <String, String>{
       'Client-ID': twitchGqlClientId,
@@ -69,8 +71,8 @@ class TwitchGqlApi extends BaseApiClient {
       'login': login,
       'isVod': false,
       'vodID': '',
-      'playerType': mode.playerType,
-      'platform': mode.platform,
+      'playerType': playerType ?? mode.playerType,
+      'platform': platform ?? mode.platform,
     };
 
     Future<JsonMap> query(Map<String, Object> body) =>
@@ -82,8 +84,7 @@ class TwitchGqlApi extends BaseApiClient {
         'persistedQuery': {
           'version': 1,
           // Stable for years; used by the web player and streamlink.
-          'sha256Hash':
-              'ed230aa1e33e07eebb8928504583da78a5173989fadfb1ac94be06a04f3cdbe9',
+          'sha256Hash': 'ed230aa1e33e07eebb8928504583da78a5173989fadfb1ac94be06a04f3cdbe9',
         },
       },
       'variables': variables,
@@ -99,8 +100,7 @@ class TwitchGqlApi extends BaseApiClient {
       return PlaybackAccessToken.fromGqlResponse(
         await query({
           'operationName': 'PlaybackAccessToken_Template',
-          'query':
-              'query PlaybackAccessToken_Template(\$login: String!, \$isLive: Boolean!, \$vodID: ID!, \$isVod: Boolean!, \$playerType: String!, \$platform: String!) { streamPlaybackAccessToken(channelName: \$login, params: {platform: \$platform, playerBackend: "mediaplayer", playerType: \$playerType}) @include(if: \$isLive) { value signature __typename } videoPlaybackAccessToken(id: \$vodID, params: {platform: \$platform, playerBackend: "mediaplayer", playerType: \$playerType}) @include(if: \$isVod) { value signature __typename } }',
+          'query': 'query PlaybackAccessToken_Template(\$login: String!, \$isLive: Boolean!, \$vodID: ID!, \$isVod: Boolean!, \$playerType: String!, \$platform: String!) { streamPlaybackAccessToken(channelName: \$login, params: {platform: \$platform, playerBackend: "mediaplayer", playerType: \$playerType}) @include(if: \$isLive) { value signature __typename } videoPlaybackAccessToken(id: \$vodID, params: {platform: \$platform, playerBackend: "mediaplayer", playerType: \$playerType}) @include(if: \$isVod) { value signature __typename } }',
           'variables': variables,
         }),
       );
@@ -141,7 +141,9 @@ class TwitchGqlApi extends BaseApiClient {
         '&allow_source=true'
         '&allow_audio_only=true'
         '&fast_bread=true'
-        '&supported_codecs=av1,h265,h264'
+        // H.264 only: every playback session offers it, so an ad-free
+        // replacement for the selected quality always exists.
+        '&supported_codecs=h264'
         '&reassignments_supported=true'
         '&platform=web'
         '&player_backend=mediaplayer'

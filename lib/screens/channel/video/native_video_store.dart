@@ -19,6 +19,7 @@ import 'package:frosty/screens/channel/video/stream_info_poller.dart';
 import 'package:frosty/screens/channel/video/video_timing_constants.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
+import 'package:frosty/utils/hls_ad_block_proxy.dart';
 import 'package:mobx/mobx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_pip_mode/simple_pip.dart';
@@ -47,6 +48,9 @@ abstract class NativeVideoStoreBase
 
   @readonly
   NativeVideoPlayerController? _controller;
+
+  /// Serves the playlists of the current load with all ads removed.
+  HlsAdBlockProxy? _adBlockProxy;
 
   Timer? _overlayTimer;
   Timer? _latencyTimer;
@@ -502,8 +506,27 @@ abstract class NativeVideoStoreBase
       );
     }
 
+    final proxy = HlsAdBlockProxy(
+      masterUrl: uri,
+      headers: TwitchGqlApi.playbackHttpHeaders,
+      backupMasterUrl: (playerType) => _backupMasterUrl(uri, playerType),
+      onEvent: (event, details) => settingsStore.recordPlaybackDebug(event, {
+        'channel': userLogin,
+        ...details,
+      }),
+    );
+    final proxyUrl = await proxy.start();
+    if (_disposed ||
+        generation != _initGeneration ||
+        !settingsStore.showVideo) {
+      unawaited(proxy.close());
+      return;
+    }
+    final previousProxy = _adBlockProxy;
+    _adBlockProxy = proxy;
+
     await _controller!.loadUrl(
-      url: hlsUrl,
+      url: proxyUrl.toString(),
       headers: TwitchGqlApi.playbackHttpHeaders,
     );
     if (_disposed ||
@@ -511,8 +534,26 @@ abstract class NativeVideoStoreBase
         !settingsStore.showVideo) {
       return;
     }
+    unawaited(previousProxy?.close());
     await _controller!.configureForLivePlayback();
     _startLatencyPolling();
+  }
+
+  /// Opens another anonymous playback session of this channel. Twitch decides
+  /// about ads per session, so some of them are ad-free while others are not.
+  Future<Uri?> _backupMasterUrl(Uri master, String playerType) async {
+    final token = await twitchGqlApi.getPlaybackAccessToken(
+      login: userLogin,
+      playerType: playerType,
+      platform: playerType == 'autoplay' ? 'android' : 'web',
+    );
+    return master.replace(
+      queryParameters: {
+        ...master.queryParameters,
+        'token': token.value,
+        'sig': token.signature,
+      },
+    );
   }
 
   /// Shared error handler for both `_initPlayer` and `_reloadCurrentController`.
@@ -1341,7 +1382,12 @@ abstract class NativeVideoStoreBase
     if (_isInPipMode) return;
     _highLatencyCount = 0;
     updateStreamInfo(forceUpdate: true);
-    if (!_userPaused && !_initializing && _controller != null) {
+    unawaited(_resumePlayback());
+  }
+
+  Future<void> _resumePlayback() async {
+    await _adBlockProxy?.ensureRunning();
+    if (!_disposed && !_userPaused && !_initializing && _controller != null) {
       _controller!.play();
     }
   }
@@ -1404,6 +1450,8 @@ abstract class NativeVideoStoreBase
     _controller?.removeActivityListener(_onPlayerActivity);
     _controller?.dispose();
     _controller = null;
+    unawaited(_adBlockProxy?.close());
+    _adBlockProxy = null;
     _controllerInitialized = false;
     _initInFlight = false;
     _initGeneration++;
